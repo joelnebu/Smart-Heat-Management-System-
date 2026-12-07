@@ -1,0 +1,1294 @@
+Smart Heat Management System - sample output
+Produced by: ./smart_heat < sample_input.txt
+(Typed input does not appear below because it was read from sample_input.txt.
+ Timing figures in milliseconds vary from computer to computer.)
+
+
+==============================================================================
+  SMART HEAT MANAGEMENT SYSTEM  (DBTE 7544 CA4)
+==============================================================================
+  10 Jul  10:00  |  41 C (EXTREME heat: break after 30 min)  |  Workers: 24  | Break due now: 8
+  Shade places: 14 at 3 rest points  | Breaks logged: 0  | Midday break: season (12:30-15:00)
+------------------------------------------------------------------------------
+   1. PLAN THE NEXT BREAK ROUND (15 min)          [Priority + Circular rota + BFS]
+   2. Worker register: add / update / remove      [Singly Linked List]
+   3. Search workers                              [Linear & Binary search]
+   4. Sort / rank workers (heat report)           [Bubble & Insertion sort]
+   5. Break rota and break log (undo)             [Circular + Doubly LL]
+   6. Site map, shade gaps, closed paths          [Graph: BFS & DFS]
+   7. Date, time and temperature                  [Settings]
+   8. Worker ID index                             [Binary Search Tree]
+   9. Performance lab                             [Measured Big-O]
+  10. Big-O cheat-sheet                           [Complexity table]
+  11. Why linked lists, not arrays?               [CLO1]
+   0. Exit
+  Choose an option: 
+==============================================================================
+  1. PLAN THE NEXT BREAK ROUND  -  priority + rota (circular list) + BFS to shade
+==============================================================================
+  10 Jul  10:00  |  41 C -> EXTREME heat: a break is due after 30 min in the sun
+
+  Rule 1 (priority): 8 worker(s) at or past 30 min in the sun.
+  Rule 2 (rota):     4 more worker(s) taken in turn from the circular rota.
+
+  #   ID    Name             Working in       Sun   Since  Reason    Send to (hops)
+  ------------------------------------------------------------------------------------
+  1   5091  Javed Iqbal      Landscaping      165   75     PRIORITY  Shade Tent 1 (5)
+  2   5094  Arjun Das        Excavation Pit   150   60     PRIORITY  Shade Tent 1 (4)
+  3   5050  Ravi Kumar       Tower A Roof     150   45     PRIORITY  Shade Tent 1 (3)
+  4   5045  Abdul Rahman     Rebar Yard       120   45     PRIORITY  Shade Tent 1 (2)
+  5   5012  Mohammed Aslam   Tower A Roof     135   30     PRIORITY  Rest Cabin (4)
+  6   5018  Tariq Hussain    Crane Base       135   30     PRIORITY  Shade Tent 2 (4)
+  7   5058  Sanjay Patil     Tower B Level 3  135   30     PRIORITY  Shade Tent 2 (2)
+  8   5029  Ramesh Babu      Tower A Level 5  90    30     PRIORITY  Rest Cabin (3)
+  9   5071  Suresh Pillai    Tower A Roof     120   15     ROTA      Rest Cabin (4)
+  10  5026  Bilal Ahmed      Excavation Pit   120   15     ROTA      Shade Tent 2 (5)
+  11  5062  Manoj Singh      Crane Base       105   15     ROTA      Shade Tent 2 (4)
+  12  5099  Deepak Yadav     Rebar Yard       90    15     ROTA      Rest Cabin (3)
+
+  Long walks to shade (more than 2 links):
+   Javed Iqbal: Landscaping -> Excavation Pit -> Crane Base -> Rebar Yard -> Car Park Slab -> Shade Tent 1
+   Arjun Das: Excavation Pit -> Crane Base -> Rebar Yard -> Car Park Slab -> Shade Tent 1
+   Ravi Kumar: Tower A Roof -> Tower A Level 5 -> Tower A Ground -> Shade Tent 1
+   Mohammed Aslam: Tower A Roof -> Tower A Level 5 -> Tower A Ground -> Site Gate -> Rest Cabin
+   Tariq Hussain: Crane Base -> Rebar Yard -> Car Park Slab -> Tower B Ground -> Shade Tent 2
+   Ramesh Babu: Tower A Level 5 -> Tower A Ground -> Site Gate -> Rest Cabin
+   Suresh Pillai: Tower A Roof -> Tower A Level 5 -> Tower A Ground -> Site Gate -> Rest Cabin
+   Bilal Ahmed: Excavation Pit -> Crane Base -> Rebar Yard -> Car Park Slab -> Tower B Ground -> Shade Tent 2
+   Manoj Singh: Crane Base -> Rebar Yard -> Car Park Slab -> Tower B Ground -> Shade Tent 2
+   Deepak Yadav: Rebar Yard -> Material Store -> Site Gate -> Rest Cabin
+  -> Shade gap. See menu 6 to add a shade point closer to these zones.
+
+  ROUND 1 DONE: 12 resting in shade, 12 still outdoors. Clock is now 10:15.
+
+Press Enter to continue...
+==============================================================================
+  SMART HEAT MANAGEMENT SYSTEM  (DBTE 7544 CA4)
+==============================================================================
+  10 Jul  10:15  |  41 C (EXTREME heat: break after 30 min)  |  Workers: 24  | Break due now: 5
+  Shade places: 14 at 3 rest points  | Breaks logged: 12  | Midday break: season (12:30-15:00)
+------------------------------------------------------------------------------
+   1. PLAN THE NEXT BREAK ROUND (15 min)          [Priority + Circular rota + BFS]
+   2. Worker register: add / update / remove      [Singly Linked List]
+   3. Search workers                              [Linear & Binary search]
+   4. Sort / rank workers (heat report)           [Bubble & Insertion sort]
+   5. Break rota and break log (undo)             [Circular + Doubly LL]
+   6. Site map, shade gaps, closed paths          [Graph: BFS & DFS]
+   7. Date, time and temperature                  [Settings]
+   8. Worker ID index                             [Binary Search Tree]
+   9. Performance lab                             [Measured Big-O]
+  10. Big-O cheat-sheet                           [Complexity table]
+  11. Why linked lists, not arrays?               [CLO1]
+   0. Exit
+  Choose an option: 
+==============================================================================
+  6. SITE MAP & SHADE COVERAGE  -  Graph (adjacency list), BFS, DFS
+==============================================================================
+  1. Show the site map (adjacency list)
+  2. Shade coverage: find shade gaps (multi-source BFS)
+  3. Route from a zone to the nearest shade (BFS)
+  4. Cut-off check after closing paths (DFS)
+  5. Close a path (crane lift, excavation, ...)
+  6. Reopen a closed path
+  7. Add or resize a rest point (put up a shade tent)
+  0. Back
+  Choice:   Zone              Workers  Nearest shade    Hops  Status
+  ----------------------------------------------------------------
+  Site Gate         0        Rest Cabin       1     ok
+  Rest Cabin        0        Rest Cabin       0     ok
+  Tower A Ground    0        Shade Tent 1     1     ok
+  Tower A Level 5   3        Shade Tent 1     2     ok
+  Tower A Roof      4        Shade Tent 1     3     SHADE GAP
+  Tower B Ground    0        Shade Tent 2     1     ok
+  Tower B Level 3   3        Shade Tent 2     2     ok
+  Car Park Slab     3        Shade Tent 1     1     ok
+  Rebar Yard        3        Shade Tent 1     2     ok
+  Shade Tent 1      0        Shade Tent 1     0     ok
+  Crane Base        2        Shade Tent 1     3     SHADE GAP
+  Excavation Pit    3        Shade Tent 1     4     SHADE GAP
+  Material Store    1        Rest Cabin       2     ok
+  Shade Tent 2      0        Shade Tent 2     0     ok
+  Landscaping       2        Shade Tent 1     5     SHADE GAP
+  4 zone(s) more than 2 links from shade, with 11 worker(s) in them.
+  (Multi-source BFS: every rest point starts in the queue at distance 0.)
+
+Press Enter to continue...
+==============================================================================
+  6. SITE MAP & SHADE COVERAGE  -  Graph (adjacency list), BFS, DFS
+==============================================================================
+  1. Show the site map (adjacency list)
+  2. Shade coverage: find shade gaps (multi-source BFS)
+  3. Route from a zone to the nearest shade (BFS)
+  4. Cut-off check after closing paths (DFS)
+  5. Close a path (crane lift, excavation, ...)
+  6. Reopen a closed path
+  7. Add or resize a rest point (put up a shade tent)
+  0. Back
+  Choice:    1. Site Gate            2. Rest Cabin           3. Tower A Ground       4. Tower A Level 5   
+   5. Tower A Roof         6. Tower B Ground       7. Tower B Level 3      8. Car Park Slab     
+   9. Rebar Yard          10. Shade Tent 1        11. Crane Base          12. Excavation Pit    
+  13. Material Store      14. Shade Tent 2        15. Landscaping       
+  From zone:   BFS levels from Tower A Roof:
+   0 links: Tower A Roof
+   1 link : Tower A Level 5
+   2 links: Tower A Ground
+   3 links: Site Gate, Shade Tent 1, Car Park Slab
+   4 links: Rest Cabin, Material Store, Tower B Ground, Rebar Yard
+   5 links: Tower B Level 3, Shade Tent 2, Crane Base
+   6 links: Excavation Pit
+   7 links: Landscaping
+  Nearest shade: Shade Tent 1 (3 links)
+  Route: Tower A Roof -> Tower A Level 5 -> Tower A Ground -> Shade Tent 1
+
+Press Enter to continue...
+==============================================================================
+  6. SITE MAP & SHADE COVERAGE  -  Graph (adjacency list), BFS, DFS
+==============================================================================
+  1. Show the site map (adjacency list)
+  2. Shade coverage: find shade gaps (multi-source BFS)
+  3. Route from a zone to the nearest shade (BFS)
+  4. Cut-off check after closing paths (DFS)
+  5. Close a path (crane lift, excavation, ...)
+  6. Reopen a closed path
+  7. Add or resize a rest point (put up a shade tent)
+  0. Back
+  Choice:    1. Site Gate            2. Rest Cabin           3. Tower A Ground       4. Tower A Level 5   
+   5. Tower A Roof         6. Tower B Ground       7. Tower B Level 3      8. Car Park Slab     
+   9. Rebar Yard          10. Shade Tent 1        11. Crane Base          12. Excavation Pit    
+  13. Material Store      14. Shade Tent 2        15. Landscaping       
+  Path from zone:   to zone:   Closed Car Park Slab - Rebar Yard.
+
+Press Enter to continue...
+==============================================================================
+  6. SITE MAP & SHADE COVERAGE  -  Graph (adjacency list), BFS, DFS
+==============================================================================
+  1. Show the site map (adjacency list)
+  2. Shade coverage: find shade gaps (multi-source BFS)
+  3. Route from a zone to the nearest shade (BFS)
+  4. Cut-off check after closing paths (DFS)
+  5. Close a path (crane lift, excavation, ...)
+  6. Reopen a closed path
+  7. Add or resize a rest point (put up a shade tent)
+  0. Back
+  Choice:    1. Site Gate            2. Rest Cabin           3. Tower A Ground       4. Tower A Level 5   
+   5. Tower A Roof         6. Tower B Ground       7. Tower B Level 3      8. Car Park Slab     
+   9. Rebar Yard          10. Shade Tent 1        11. Crane Base          12. Excavation Pit    
+  13. Material Store      14. Shade Tent 2        15. Landscaping       
+  Path from zone:   to zone:   Closed Material Store - Rebar Yard.
+
+Press Enter to continue...
+==============================================================================
+  6. SITE MAP & SHADE COVERAGE  -  Graph (adjacency list), BFS, DFS
+==============================================================================
+  1. Show the site map (adjacency list)
+  2. Shade coverage: find shade gaps (multi-source BFS)
+  3. Route from a zone to the nearest shade (BFS)
+  4. Cut-off check after closing paths (DFS)
+  5. Close a path (crane lift, excavation, ...)
+  6. Reopen a closed path
+  7. Add or resize a rest point (put up a shade tent)
+  0. Back
+  Choice:   Connected components (DFS): 2
+   Part 1 (has shade): Site Gate, Rest Cabin, Tower A Ground, Tower A Level 5, Tower A Roof, Tower B Ground, Tower B Level 3, Car Park Slab, Shade Tent 1, Material Store, Shade Tent 2
+   Part 2 (NO SHADE): Rebar Yard, Crane Base, Excavation Pit, Landscaping
+  CUT OFF FROM SHADE: 4 zone(s), 10 worker(s). Reopen a path or add a shade tent there.
+
+Press Enter to continue...
+==============================================================================
+  6. SITE MAP & SHADE COVERAGE  -  Graph (adjacency list), BFS, DFS
+==============================================================================
+  1. Show the site map (adjacency list)
+  2. Shade coverage: find shade gaps (multi-source BFS)
+  3. Route from a zone to the nearest shade (BFS)
+  4. Cut-off check after closing paths (DFS)
+  5. Close a path (crane lift, excavation, ...)
+  6. Reopen a closed path
+  7. Add or resize a rest point (put up a shade tent)
+  0. Back
+  Choice:   1. Car Park Slab - Rebar Yard
+  2. Material Store - Rebar Yard
+  Reopen which:   Path reopened.
+
+Press Enter to continue...
+==============================================================================
+  6. SITE MAP & SHADE COVERAGE  -  Graph (adjacency list), BFS, DFS
+==============================================================================
+  1. Show the site map (adjacency list)
+  2. Shade coverage: find shade gaps (multi-source BFS)
+  3. Route from a zone to the nearest shade (BFS)
+  4. Cut-off check after closing paths (DFS)
+  5. Close a path (crane lift, excavation, ...)
+  6. Reopen a closed path
+  7. Add or resize a rest point (put up a shade tent)
+  0. Back
+  Choice:   1. Material Store - Rebar Yard
+  Reopen which:   Path reopened.
+
+Press Enter to continue...
+==============================================================================
+  6. SITE MAP & SHADE COVERAGE  -  Graph (adjacency list), BFS, DFS
+==============================================================================
+  1. Show the site map (adjacency list)
+  2. Shade coverage: find shade gaps (multi-source BFS)
+  3. Route from a zone to the nearest shade (BFS)
+  4. Cut-off check after closing paths (DFS)
+  5. Close a path (crane lift, excavation, ...)
+  6. Reopen a closed path
+  7. Add or resize a rest point (put up a shade tent)
+  0. Back
+  Choice:    1. Site Gate            2. Rest Cabin           3. Tower A Ground       4. Tower A Level 5   
+   5. Tower A Roof         6. Tower B Ground       7. Tower B Level 3      8. Car Park Slab     
+   9. Rebar Yard          10. Shade Tent 1        11. Crane Base          12. Excavation Pit    
+  13. Material Store      14. Shade Tent 2        15. Landscaping       
+  Zone for the rest point:   Places (0 removes it, max 50):   Crane Base now has 6 shaded places. Site total: 20.
+
+Press Enter to continue...
+==============================================================================
+  6. SITE MAP & SHADE COVERAGE  -  Graph (adjacency list), BFS, DFS
+==============================================================================
+  1. Show the site map (adjacency list)
+  2. Shade coverage: find shade gaps (multi-source BFS)
+  3. Route from a zone to the nearest shade (BFS)
+  4. Cut-off check after closing paths (DFS)
+  5. Close a path (crane lift, excavation, ...)
+  6. Reopen a closed path
+  7. Add or resize a rest point (put up a shade tent)
+  0. Back
+  Choice:   Zone              Workers  Nearest shade    Hops  Status
+  ----------------------------------------------------------------
+  Site Gate         0        Rest Cabin       1     ok
+  Rest Cabin        0        Rest Cabin       0     ok
+  Tower A Ground    0        Shade Tent 1     1     ok
+  Tower A Level 5   3        Shade Tent 1     2     ok
+  Tower A Roof      4        Shade Tent 1     3     SHADE GAP
+  Tower B Ground    0        Shade Tent 2     1     ok
+  Tower B Level 3   3        Shade Tent 2     2     ok
+  Car Park Slab     3        Shade Tent 1     1     ok
+  Rebar Yard        3        Crane Base       1     ok
+  Shade Tent 1      0        Shade Tent 1     0     ok
+  Crane Base        2        Crane Base       0     ok
+  Excavation Pit    3        Crane Base       1     ok
+  Material Store    1        Rest Cabin       2     ok
+  Shade Tent 2      0        Shade Tent 2     0     ok
+  Landscaping       2        Crane Base       2     ok
+  1 zone(s) more than 2 links from shade, with 4 worker(s) in them.
+  (Multi-source BFS: every rest point starts in the queue at distance 0.)
+
+Press Enter to continue...
+==============================================================================
+  6. SITE MAP & SHADE COVERAGE  -  Graph (adjacency list), BFS, DFS
+==============================================================================
+  1. Show the site map (adjacency list)
+  2. Shade coverage: find shade gaps (multi-source BFS)
+  3. Route from a zone to the nearest shade (BFS)
+  4. Cut-off check after closing paths (DFS)
+  5. Close a path (crane lift, excavation, ...)
+  6. Reopen a closed path
+  7. Add or resize a rest point (put up a shade tent)
+  0. Back
+  Choice: 
+==============================================================================
+  SMART HEAT MANAGEMENT SYSTEM  (DBTE 7544 CA4)
+==============================================================================
+  10 Jul  10:15  |  41 C (EXTREME heat: break after 30 min)  |  Workers: 24  | Break due now: 5
+  Shade places: 20 at 4 rest points  | Breaks logged: 12  | Midday break: season (12:30-15:00)
+------------------------------------------------------------------------------
+   1. PLAN THE NEXT BREAK ROUND (15 min)          [Priority + Circular rota + BFS]
+   2. Worker register: add / update / remove      [Singly Linked List]
+   3. Search workers                              [Linear & Binary search]
+   4. Sort / rank workers (heat report)           [Bubble & Insertion sort]
+   5. Break rota and break log (undo)             [Circular + Doubly LL]
+   6. Site map, shade gaps, closed paths          [Graph: BFS & DFS]
+   7. Date, time and temperature                  [Settings]
+   8. Worker ID index                             [Binary Search Tree]
+   9. Performance lab                             [Measured Big-O]
+  10. Big-O cheat-sheet                           [Complexity table]
+  11. Why linked lists, not arrays?               [CLO1]
+   0. Exit
+  Choose an option: 
+==============================================================================
+  1. PLAN THE NEXT BREAK ROUND  -  priority + rota (circular list) + BFS to shade
+==============================================================================
+  10 Jul  10:15  |  41 C -> EXTREME heat: a break is due after 30 min in the sun
+
+  Rule 1 (priority): 5 worker(s) at or past 30 min in the sun.
+  Rule 2 (rota):     4 more worker(s) taken in turn from the circular rota.
+
+  #   ID    Name             Working in       Sun   Since  Reason    Send to (hops)
+  ------------------------------------------------------------------------------------
+  1   5003  Shahid Mehmood   Car Park Slab    165   30     PRIORITY  Shade Tent 1 (1)
+  2   5085  Anil Thomas      Tower A Level 5  150   30     PRIORITY  Shade Tent 1 (2)
+  3   5015  Gopal Shetty     Landscaping      135   30     PRIORITY  Crane Base (2)
+  4   5021  Hamid Ali        Car Park Slab    135   30     PRIORITY  Shade Tent 1 (1)
+  5   5039  Nadeem Akhtar    Tower B Level 3  120   30     PRIORITY  Shade Tent 2 (2)
+  6   5007  Faisal Iqbal     Rebar Yard       90    15     ROTA      Crane Base (1)
+  7   5077  Prakash Rao      Tower B Level 3  105   15     ROTA      Shade Tent 2 (2)
+  8   5066  Vinod Kumar      Car Park Slab    120   15     ROTA      Shade Tent 1 (1)
+  9   5042  Kamal Hossain    Tower A Level 5  135   15     ROTA      Rest Cabin (3)
+
+  Long walks to shade (more than 2 links):
+   Kamal Hossain: Tower A Level 5 -> Tower A Ground -> Site Gate -> Rest Cabin
+  -> Shade gap. See menu 6 to add a shade point closer to these zones.
+
+  ROUND 2 DONE: 9 resting in shade, 15 still outdoors. Clock is now 10:30.
+
+Press Enter to continue...
+==============================================================================
+  SMART HEAT MANAGEMENT SYSTEM  (DBTE 7544 CA4)
+==============================================================================
+  10 Jul  10:30  |  41 C (EXTREME heat: break after 30 min)  |  Workers: 24  | Break due now: 3
+  Shade places: 20 at 4 rest points  | Breaks logged: 21  | Midday break: season (12:30-15:00)
+------------------------------------------------------------------------------
+   1. PLAN THE NEXT BREAK ROUND (15 min)          [Priority + Circular rota + BFS]
+   2. Worker register: add / update / remove      [Singly Linked List]
+   3. Search workers                              [Linear & Binary search]
+   4. Sort / rank workers (heat report)           [Bubble & Insertion sort]
+   5. Break rota and break log (undo)             [Circular + Doubly LL]
+   6. Site map, shade gaps, closed paths          [Graph: BFS & DFS]
+   7. Date, time and temperature                  [Settings]
+   8. Worker ID index                             [Binary Search Tree]
+   9. Performance lab                             [Measured Big-O]
+  10. Big-O cheat-sheet                           [Complexity table]
+  11. Why linked lists, not arrays?               [CLO1]
+   0. Exit
+  Choose an option: 
+==============================================================================
+  5. BREAK ROTA & BREAK LOG  -  Circular LL + Doubly LL
+==============================================================================
+  1. Show the break rota (circular list)
+  2. Log oldest -> newest
+  3. Log newest -> oldest
+  4. One worker's breaks (walk backwards)
+  5. Browse the log with a cursor (prev/next)
+  6. Undo the latest break record
+  0. Back
+  Choice:   NEXT ON THE ROTA -> 
+   Ramesh Babu (15)   Javed Iqbal (15)   Gopal Shetty (0)   Rashid Mia (30)    
+   Ravi Kumar (15)    Mohammed A... (15) Suresh Pillai (15) Imran Khan (30)    
+   Arjun Das (15)     Bilal Ahmed (15)   Rajesh Nair (30)   Tariq Hussain (15) 
+   Manoj Singh (15)   Abdul Rahman (15)  Deepak Yadav (15)  Faisal Iqbal (0)   
+   Sanjay Patil (15)  Nadeem Akhtar (0)  Prakash Rao (0)    Hamid Ali (0)      
+   Vinod Kumar (0)    Shahid Meh... (0)  Anil Thomas (0)    Kamal Hossain (0)  
+  -> back to the front (circular). Number = minutes since last rest.
+
+Press Enter to continue...
+==============================================================================
+  5. BREAK ROTA & BREAK LOG  -  Circular LL + Doubly LL
+==============================================================================
+  1. Show the break rota (circular list)
+  2. Log oldest -> newest
+  3. Log newest -> oldest
+  4. One worker's breaks (walk backwards)
+  5. Browse the log with a cursor (prev/next)
+  6. Undo the latest break record
+  0. Back
+  Choice:   Newest -> Oldest (following prev pointers)
+  #21  R2   10:15  ROTA     5042  Kamal Hossain    -> Rest Cabin (3 hops)
+  #20  R2   10:15  ROTA     5066  Vinod Kumar      -> Shade Tent 1 (1 hop)
+  #19  R2   10:15  ROTA     5077  Prakash Rao      -> Shade Tent 2 (2 hops)
+  #18  R2   10:15  ROTA     5007  Faisal Iqbal     -> Crane Base (1 hop)
+  #17  R2   10:15  PRIORITY 5039  Nadeem Akhtar    -> Shade Tent 2 (2 hops)
+  #16  R2   10:15  PRIORITY 5021  Hamid Ali        -> Shade Tent 1 (1 hop)
+  #15  R2   10:15  PRIORITY 5015  Gopal Shetty     -> Crane Base (2 hops)
+  #14  R2   10:15  PRIORITY 5085  Anil Thomas      -> Shade Tent 1 (2 hops)
+  #13  R2   10:15  PRIORITY 5003  Shahid Mehmood   -> Shade Tent 1 (1 hop)
+  #12  R1   10:00  ROTA     5099  Deepak Yadav     -> Rest Cabin (3 hops)
+  #11  R1   10:00  ROTA     5062  Manoj Singh      -> Shade Tent 2 (4 hops)
+  #10  R1   10:00  ROTA     5026  Bilal Ahmed      -> Shade Tent 2 (5 hops)
+  #9   R1   10:00  ROTA     5071  Suresh Pillai    -> Rest Cabin (4 hops)
+  #8   R1   10:00  PRIORITY 5029  Ramesh Babu      -> Rest Cabin (3 hops)
+  #7   R1   10:00  PRIORITY 5058  Sanjay Patil     -> Shade Tent 2 (2 hops)
+  #6   R1   10:00  PRIORITY 5018  Tariq Hussain    -> Shade Tent 2 (4 hops)
+  #5   R1   10:00  PRIORITY 5012  Mohammed Aslam   -> Rest Cabin (4 hops)
+  #4   R1   10:00  PRIORITY 5045  Abdul Rahman     -> Shade Tent 1 (2 hops)
+  #3   R1   10:00  PRIORITY 5050  Ravi Kumar       -> Shade Tent 1 (3 hops)
+  #2   R1   10:00  PRIORITY 5094  Arjun Das        -> Shade Tent 1 (4 hops)
+  #1   R1   10:00  PRIORITY 5091  Javed Iqbal      -> Shade Tent 1 (5 hops)
+
+Press Enter to continue...
+==============================================================================
+  5. BREAK ROTA & BREAK LOG  -  Circular LL + Doubly LL
+==============================================================================
+  1. Show the break rota (circular list)
+  2. Log oldest -> newest
+  3. Log newest -> oldest
+  4. One worker's breaks (walk backwards)
+  5. Browse the log with a cursor (prev/next)
+  6. Undo the latest break record
+  0. Back
+  Choice:   Worker ID:   #1   R1   10:00  PRIORITY 5091  Javed Iqbal      -> Shade Tent 1 (5 hops)
+
+Press Enter to continue...
+==============================================================================
+  5. BREAK ROTA & BREAK LOG  -  Circular LL + Doubly LL
+==============================================================================
+  1. Show the break rota (circular list)
+  2. Log oldest -> newest
+  3. Log newest -> oldest
+  4. One worker's breaks (walk backwards)
+  5. Browse the log with a cursor (prev/next)
+  6. Undo the latest break record
+  0. Back
+  Choice: 
+  Cursor at:  #21  R2   10:15  ROTA     5042  Kamal Hossain    -> Rest Cabin (3 hops)
+  [p] previous  [n] next  [f] first  [l] last  [q] quit
+  > 
+  Cursor at:  #20  R2   10:15  ROTA     5066  Vinod Kumar      -> Shade Tent 1 (1 hop)
+  [p] previous  [n] next  [f] first  [l] last  [q] quit
+  > 
+  Cursor at:  #19  R2   10:15  ROTA     5077  Prakash Rao      -> Shade Tent 2 (2 hops)
+  [p] previous  [n] next  [f] first  [l] last  [q] quit
+  > 
+  Cursor at:  #20  R2   10:15  ROTA     5066  Vinod Kumar      -> Shade Tent 1 (1 hop)
+  [p] previous  [n] next  [f] first  [l] last  [q] quit
+  > 
+  Cursor at:  #1   R1   10:00  PRIORITY 5091  Javed Iqbal      -> Shade Tent 1 (5 hops)
+  [p] previous  [n] next  [f] first  [l] last  [q] quit
+  > 
+  Cursor at:  #21  R2   10:15  ROTA     5042  Kamal Hossain    -> Rest Cabin (3 hops)
+  [p] previous  [n] next  [f] first  [l] last  [q] quit
+  > 
+Press Enter to continue...
+==============================================================================
+  5. BREAK ROTA & BREAK LOG  -  Circular LL + Doubly LL
+==============================================================================
+  1. Show the break rota (circular list)
+  2. Log oldest -> newest
+  3. Log newest -> oldest
+  4. One worker's breaks (walk backwards)
+  5. Browse the log with a cursor (prev/next)
+  6. Undo the latest break record
+  0. Back
+  Choice:   Undid break #21 (Kamal Hossain). Exposure restored: 30 min since rest.
+
+Press Enter to continue...
+==============================================================================
+  5. BREAK ROTA & BREAK LOG  -  Circular LL + Doubly LL
+==============================================================================
+  1. Show the break rota (circular list)
+  2. Log oldest -> newest
+  3. Log newest -> oldest
+  4. One worker's breaks (walk backwards)
+  5. Browse the log with a cursor (prev/next)
+  6. Undo the latest break record
+  0. Back
+  Choice:   Undid break #20 (Vinod Kumar). Exposure restored: 30 min since rest.
+
+Press Enter to continue...
+==============================================================================
+  5. BREAK ROTA & BREAK LOG  -  Circular LL + Doubly LL
+==============================================================================
+  1. Show the break rota (circular list)
+  2. Log oldest -> newest
+  3. Log newest -> oldest
+  4. One worker's breaks (walk backwards)
+  5. Browse the log with a cursor (prev/next)
+  6. Undo the latest break record
+  0. Back
+  Choice:   Undid break #19 (Prakash Rao). Exposure restored: 30 min since rest.
+
+Press Enter to continue...
+==============================================================================
+  5. BREAK ROTA & BREAK LOG  -  Circular LL + Doubly LL
+==============================================================================
+  1. Show the break rota (circular list)
+  2. Log oldest -> newest
+  3. Log newest -> oldest
+  4. One worker's breaks (walk backwards)
+  5. Browse the log with a cursor (prev/next)
+  6. Undo the latest break record
+  0. Back
+  Choice: 
+==============================================================================
+  SMART HEAT MANAGEMENT SYSTEM  (DBTE 7544 CA4)
+==============================================================================
+  10 Jul  10:30  |  41 C (EXTREME heat: break after 30 min)  |  Workers: 24  | Break due now: 6
+  Shade places: 20 at 4 rest points  | Breaks logged: 18  | Midday break: season (12:30-15:00)
+------------------------------------------------------------------------------
+   1. PLAN THE NEXT BREAK ROUND (15 min)          [Priority + Circular rota + BFS]
+   2. Worker register: add / update / remove      [Singly Linked List]
+   3. Search workers                              [Linear & Binary search]
+   4. Sort / rank workers (heat report)           [Bubble & Insertion sort]
+   5. Break rota and break log (undo)             [Circular + Doubly LL]
+   6. Site map, shade gaps, closed paths          [Graph: BFS & DFS]
+   7. Date, time and temperature                  [Settings]
+   8. Worker ID index                             [Binary Search Tree]
+   9. Performance lab                             [Measured Big-O]
+  10. Big-O cheat-sheet                           [Complexity table]
+  11. Why linked lists, not arrays?               [CLO1]
+   0. Exit
+  Choose an option: 
+==============================================================================
+  7. DATE, TIME AND TEMPERATURE
+==============================================================================
+  1. Set the date
+  2. Set the time
+  3. Set the temperature
+  4. Start a new day (07:00, exposure reset)
+  0. Back
+  Choice:   Hour (0-23):   Minute (0-59):   Saved.
+
+Press Enter to continue...
+==============================================================================
+  SMART HEAT MANAGEMENT SYSTEM  (DBTE 7544 CA4)
+==============================================================================
+  10 Jul  12:30  |  41 C (EXTREME heat: break after 30 min)  |  Workers: 24  | Break due now: 6
+  Shade places: 20 at 4 rest points  | Breaks logged: 18  | Midday break: IN FORCE NOW
+------------------------------------------------------------------------------
+   1. PLAN THE NEXT BREAK ROUND (15 min)          [Priority + Circular rota + BFS]
+   2. Worker register: add / update / remove      [Singly Linked List]
+   3. Search workers                              [Linear & Binary search]
+   4. Sort / rank workers (heat report)           [Bubble & Insertion sort]
+   5. Break rota and break log (undo)             [Circular + Doubly LL]
+   6. Site map, shade gaps, closed paths          [Graph: BFS & DFS]
+   7. Date, time and temperature                  [Settings]
+   8. Worker ID index                             [Binary Search Tree]
+   9. Performance lab                             [Measured Big-O]
+  10. Big-O cheat-sheet                           [Complexity table]
+  11. Why linked lists, not arrays?               [CLO1]
+   0. Exit
+  Choose an option: 
+==============================================================================
+  1. PLAN THE NEXT BREAK ROUND  -  priority + rota (circular list) + BFS to shade
+==============================================================================
+  10 Jul  12:30  |  41 C -> EXTREME heat: a break is due after 30 min in the sun
+
+  MIDDAY BREAK IN FORCE (15 Jun - 15 Sep, 12:30-15:00): all outdoor work stops.
+
+  #   ID    Name             Working in       Sun   Since  Reason    Send to (hops)
+  ------------------------------------------------------------------------------------
+  1   5042  Kamal Hossain    Tower A Level 5  150   30     MIDDAY    Shade Tent 1 (2)
+  2   5033  Imran Khan       Tower A Roof     135   30     MIDDAY    Shade Tent 1 (3)
+  3   5066  Vinod Kumar      Car Park Slab    135   30     MIDDAY    Shade Tent 1 (1)
+  4   5077  Prakash Rao      Tower B Level 3  120   30     MIDDAY    Shade Tent 2 (2)
+  5   5081  Rajesh Nair      Excavation Pit   120   30     MIDDAY    Crane Base (1)
+  6   5068  Rashid Mia       Material Store   90    30     MIDDAY    Rest Cabin (2)
+  7   5091  Javed Iqbal      Landscaping      180   15     MIDDAY    Crane Base (2)
+  8   5050  Ravi Kumar       Tower A Roof     165   15     MIDDAY    Shade Tent 1 (3)
+  9   5094  Arjun Das        Excavation Pit   165   15     MIDDAY    Crane Base (1)
+  10  5012  Mohammed Aslam   Tower A Roof     150   15     MIDDAY    Rest Cabin (4)
+  11  5018  Tariq Hussain    Crane Base       150   15     MIDDAY    Crane Base (0)
+  12  5058  Sanjay Patil     Tower B Level 3  150   15     MIDDAY    Shade Tent 2 (2)
+  13  5026  Bilal Ahmed      Excavation Pit   135   15     MIDDAY    Crane Base (1)
+  14  5045  Abdul Rahman     Rebar Yard       135   15     MIDDAY    Crane Base (1)
+  15  5071  Suresh Pillai    Tower A Roof     135   15     MIDDAY    Rest Cabin (4)
+  16  5062  Manoj Singh      Crane Base       120   15     MIDDAY    Shade Tent 2 (4)
+  17  5029  Ramesh Babu      Tower A Level 5  105   15     MIDDAY    Rest Cabin (3)
+  18  5099  Deepak Yadav     Rebar Yard       105   15     MIDDAY    Shade Tent 2 (3)
+  19  5003  Shahid Mehmood   Car Park Slab    165   0      MIDDAY    Rest Cabin (3)
+  20  5085  Anil Thomas      Tower A Level 5  150   0      MIDDAY    Rest Cabin (3)
+  21  5015  Gopal Shetty     Landscaping      135   0      MIDDAY    NO SHADE SPACE
+  22  5021  Hamid Ali        Car Park Slab    135   0      MIDDAY    NO SHADE SPACE
+  23  5039  Nadeem Akhtar    Tower B Level 3  120   0      MIDDAY    NO SHADE SPACE
+  24  5007  Faisal Iqbal     Rebar Yard       90    0      MIDDAY    NO SHADE SPACE
+
+  Long walks to shade (more than 2 links):
+   Imran Khan: Tower A Roof -> Tower A Level 5 -> Tower A Ground -> Shade Tent 1
+   Ravi Kumar: Tower A Roof -> Tower A Level 5 -> Tower A Ground -> Shade Tent 1
+   Mohammed Aslam: Tower A Roof -> Tower A Level 5 -> Tower A Ground -> Site Gate -> Rest Cabin
+   Suresh Pillai: Tower A Roof -> Tower A Level 5 -> Tower A Ground -> Site Gate -> Rest Cabin
+   Manoj Singh: Crane Base -> Rebar Yard -> Car Park Slab -> Tower B Ground -> Shade Tent 2
+   Ramesh Babu: Tower A Level 5 -> Tower A Ground -> Site Gate -> Rest Cabin
+   Deepak Yadav: Rebar Yard -> Car Park Slab -> Tower B Ground -> Shade Tent 2
+   Shahid Mehmood: Car Park Slab -> Tower A Ground -> Site Gate -> Rest Cabin
+   Anil Thomas: Tower A Level 5 -> Tower A Ground -> Site Gate -> Rest Cabin
+  -> Shade gap. See menu 6 to add a shade point closer to these zones.
+
+  ROUND 3 DONE: 20 resting in shade, 4 still outdoors. Clock is now 12:45.
+  WARNING: 4 worker(s) needed shade but every rest point was full.
+  Midday break needs 24 shaded places; the site has 20. Short by 4. Employers must provide shaded rest areas.
+  -> Add rest space in menu 6.
+
+Press Enter to continue...
+==============================================================================
+  SMART HEAT MANAGEMENT SYSTEM  (DBTE 7544 CA4)
+==============================================================================
+  10 Jul  12:45  |  41 C (EXTREME heat: break after 30 min)  |  Workers: 24  | Break due now: 0
+  Shade places: 20 at 4 rest points  | Breaks logged: 38  | Midday break: IN FORCE NOW
+------------------------------------------------------------------------------
+   1. PLAN THE NEXT BREAK ROUND (15 min)          [Priority + Circular rota + BFS]
+   2. Worker register: add / update / remove      [Singly Linked List]
+   3. Search workers                              [Linear & Binary search]
+   4. Sort / rank workers (heat report)           [Bubble & Insertion sort]
+   5. Break rota and break log (undo)             [Circular + Doubly LL]
+   6. Site map, shade gaps, closed paths          [Graph: BFS & DFS]
+   7. Date, time and temperature                  [Settings]
+   8. Worker ID index                             [Binary Search Tree]
+   9. Performance lab                             [Measured Big-O]
+  10. Big-O cheat-sheet                           [Complexity table]
+  11. Why linked lists, not arrays?               [CLO1]
+   0. Exit
+  Choose an option: 
+==============================================================================
+  7. DATE, TIME AND TEMPERATURE
+==============================================================================
+  1. Set the date
+  2. Set the time
+  3. Set the temperature
+  4. Start a new day (07:00, exposure reset)
+  0. Back
+  Choice:   Temperature in C (20-55):   Saved.
+
+Press Enter to continue...
+==============================================================================
+  SMART HEAT MANAGEMENT SYSTEM  (DBTE 7544 CA4)
+==============================================================================
+  10 Jul  12:45  |  36 C (HIGH heat: break after 45 min)  |  Workers: 24  | Break due now: 0
+  Shade places: 20 at 4 rest points  | Breaks logged: 38  | Midday break: IN FORCE NOW
+------------------------------------------------------------------------------
+   1. PLAN THE NEXT BREAK ROUND (15 min)          [Priority + Circular rota + BFS]
+   2. Worker register: add / update / remove      [Singly Linked List]
+   3. Search workers                              [Linear & Binary search]
+   4. Sort / rank workers (heat report)           [Bubble & Insertion sort]
+   5. Break rota and break log (undo)             [Circular + Doubly LL]
+   6. Site map, shade gaps, closed paths          [Graph: BFS & DFS]
+   7. Date, time and temperature                  [Settings]
+   8. Worker ID index                             [Binary Search Tree]
+   9. Performance lab                             [Measured Big-O]
+  10. Big-O cheat-sheet                           [Complexity table]
+  11. Why linked lists, not arrays?               [CLO1]
+   0. Exit
+  Choose an option: 
+==============================================================================
+  7. DATE, TIME AND TEMPERATURE
+==============================================================================
+  1. Set the date
+  2. Set the time
+  3. Set the temperature
+  4. Start a new day (07:00, exposure reset)
+  0. Back
+  Choice:   Month (1-12):   Day (1-31):   Saved.
+
+Press Enter to continue...
+==============================================================================
+  SMART HEAT MANAGEMENT SYSTEM  (DBTE 7544 CA4)
+==============================================================================
+  20 Oct  12:45  |  36 C (HIGH heat: break after 45 min)  |  Workers: 24  | Break due now: 0
+  Shade places: 20 at 4 rest points  | Breaks logged: 38  | Midday break: not in season
+------------------------------------------------------------------------------
+   1. PLAN THE NEXT BREAK ROUND (15 min)          [Priority + Circular rota + BFS]
+   2. Worker register: add / update / remove      [Singly Linked List]
+   3. Search workers                              [Linear & Binary search]
+   4. Sort / rank workers (heat report)           [Bubble & Insertion sort]
+   5. Break rota and break log (undo)             [Circular + Doubly LL]
+   6. Site map, shade gaps, closed paths          [Graph: BFS & DFS]
+   7. Date, time and temperature                  [Settings]
+   8. Worker ID index                             [Binary Search Tree]
+   9. Performance lab                             [Measured Big-O]
+  10. Big-O cheat-sheet                           [Complexity table]
+  11. Why linked lists, not arrays?               [CLO1]
+   0. Exit
+  Choose an option: 
+==============================================================================
+  2. WORKER REGISTER  -  Singly Linked List
+==============================================================================
+  1. Display all workers
+  2. Register a new worker
+  3. Update a worker (name / crew / zone)
+  4. Remove a worker
+  0. Back
+  Choice: ID     Name              Crew  Zone              Sun min  Since rest  Breaks
+----------------------------------------------------------------------------
+5050   Ravi Kumar        A     Tower A Roof      165      0           4
+5012   Mohammed Aslam    A     Tower A Roof      150      0           5
+5071   Suresh Pillai     A     Tower A Roof      135      0           5
+5033   Imran Khan        A     Tower A Roof      135      0           5
+5094   Arjun Das         B     Excavation Pit    165      0           4
+5026   Bilal Ahmed       B     Excavation Pit    135      0           5
+5081   Rajesh Nair       B     Excavation Pit    120      0           5
+5018   Tariq Hussain     B     Crane Base        150      0           4
+5062   Manoj Singh       B     Crane Base        120      0           5
+5045   Abdul Rahman      C     Rebar Yard        135      0           4
+5099   Deepak Yadav      C     Rebar Yard        105      0           6
+5007   Faisal Iqbal      C     Rebar Yard        105      15          6
+5058   Sanjay Patil      C     Tower B Level 3   150      0           4
+5039   Nadeem Akhtar     C     Tower B Level 3   135      15          4
+5077   Prakash Rao       C     Tower B Level 3   120      0           5
+5021   Hamid Ali         D     Car Park Slab     150      15          4
+5066   Vinod Kumar       D     Car Park Slab     135      0           5
+5003   Shahid Mehmood    D     Car Park Slab     165      0           4
+5085   Anil Thomas       D     Tower A Level 5   150      0           4
+5042   Kamal Hossain     D     Tower A Level 5   150      0           4
+5029   Ramesh Babu       A     Tower A Level 5   105      0           6
+5091   Javed Iqbal       B     Landscaping       180      0           3
+5015   Gopal Shetty      C     Landscaping       150      15          4
+5068   Rashid Mia        D     Material Store    90       0           6
+  Total workers: 24   [traversal head -> NULL, O(n)]
+
+Press Enter to continue...
+==============================================================================
+  2. WORKER REGISTER  -  Singly Linked List
+==============================================================================
+  1. Display all workers
+  2. Register a new worker
+  3. Update a worker (name / crew / zone)
+  4. Remove a worker
+  0. Back
+  Choice:   Worker ID (1-999999):   ID 5050 already exists (IDs must be unique).
+
+Press Enter to continue...
+==============================================================================
+  2. WORKER REGISTER  -  Singly Linked List
+==============================================================================
+  1. Display all workers
+  2. Register a new worker
+  3. Update a worker (name / crew / zone)
+  4. Remove a worker
+  0. Back
+  Choice:   Worker ID (1-999999):   Full name:   Crew letter:    1. Site Gate            2. Rest Cabin           3. Tower A Ground       4. Tower A Level 5   
+   5. Tower A Roof         6. Tower B Ground       7. Tower B Level 3      8. Car Park Slab     
+   9. Rebar Yard          10. Shade Tent 1        11. Crane Base          12. Excavation Pit    
+  13. Material Store      14. Shade Tent 2        15. Landscaping       
+  Working zone:   Registered. SLL append O(1) + BST insert O(log n) + added to the rota ring O(1).
+
+Press Enter to continue...
+==============================================================================
+  2. WORKER REGISTER  -  Singly Linked List
+==============================================================================
+  1. Display all workers
+  2. Register a new worker
+  3. Update a worker (name / crew / zone)
+  4. Remove a worker
+  0. Back
+  Choice:   Worker ID to update: ID     Name              Crew  Zone              Sun min  Since rest  Breaks
+----------------------------------------------------------------------------
+6000   Test Worker       B     Tower A Ground    0        0           0
+  Field: 1.Name 2.Crew 3.Working zone
+  Choice:    1. Site Gate            2. Rest Cabin           3. Tower A Ground       4. Tower A Level 5   
+   5. Tower A Roof         6. Tower B Ground       7. Tower B Level 3      8. Car Park Slab     
+   9. Rebar Yard          10. Shade Tent 1        11. Crane Base          12. Excavation Pit    
+  13. Material Store      14. Shade Tent 2        15. Landscaping       
+  New zone:   Updated in place (found via BST, no node moved).
+
+Press Enter to continue...
+==============================================================================
+  2. WORKER REGISTER  -  Singly Linked List
+==============================================================================
+  1. Display all workers
+  2. Register a new worker
+  3. Update a worker (name / crew / zone)
+  4. Remove a worker
+  0. Back
+  Choice:   Worker ID to remove:   Removed worker 6000 (from the rota ring, the BST and the list).
+
+Press Enter to continue...
+==============================================================================
+  2. WORKER REGISTER  -  Singly Linked List
+==============================================================================
+  1. Display all workers
+  2. Register a new worker
+  3. Update a worker (name / crew / zone)
+  4. Remove a worker
+  0. Back
+  Choice: 
+==============================================================================
+  SMART HEAT MANAGEMENT SYSTEM  (DBTE 7544 CA4)
+==============================================================================
+  20 Oct  12:45  |  36 C (HIGH heat: break after 45 min)  |  Workers: 24  | Break due now: 0
+  Shade places: 20 at 4 rest points  | Breaks logged: 38  | Midday break: not in season
+------------------------------------------------------------------------------
+   1. PLAN THE NEXT BREAK ROUND (15 min)          [Priority + Circular rota + BFS]
+   2. Worker register: add / update / remove      [Singly Linked List]
+   3. Search workers                              [Linear & Binary search]
+   4. Sort / rank workers (heat report)           [Bubble & Insertion sort]
+   5. Break rota and break log (undo)             [Circular + Doubly LL]
+   6. Site map, shade gaps, closed paths          [Graph: BFS & DFS]
+   7. Date, time and temperature                  [Settings]
+   8. Worker ID index                             [Binary Search Tree]
+   9. Performance lab                             [Measured Big-O]
+  10. Big-O cheat-sheet                           [Complexity table]
+  11. Why linked lists, not arrays?               [CLO1]
+   0. Exit
+  Choose an option: 
+==============================================================================
+  3. SEARCH WORKERS  -  Linear vs Binary vs BST
+==============================================================================
+  1. Linear search: everyone in a crew
+  2. Linear search: name keyword
+  3. Binary search by worker ID (sorted array copy)
+  4. Head-to-head for one ID: linear vs binary vs BST
+  0. Back
+  Choice:   Crew letter: ID     Name              Crew  Zone              Sun min  Since rest  Breaks
+----------------------------------------------------------------------------
+5050   Ravi Kumar        A     Tower A Roof      165      0           4
+5012   Mohammed Aslam    A     Tower A Roof      150      0           5
+5071   Suresh Pillai     A     Tower A Roof      135      0           5
+5033   Imran Khan        A     Tower A Roof      135      0           5
+5029   Ramesh Babu       A     Tower A Level 5   105      0           6
+  Linear search examined all 24 workers -> O(n)
+  (Binary search cannot do this: many workers share a crew, and keywords
+   have no single sorted position.)
+
+Press Enter to continue...
+==============================================================================
+  3. SEARCH WORKERS  -  Linear vs Binary vs BST
+==============================================================================
+  1. Linear search: everyone in a crew
+  2. Linear search: name keyword
+  3. Binary search by worker ID (sorted array copy)
+  4. Head-to-head for one ID: linear vs binary vs BST
+  0. Back
+  Choice:   Name keyword: ID     Name              Crew  Zone              Sun min  Since rest  Breaks
+----------------------------------------------------------------------------
+5050   Ravi Kumar        A     Tower A Roof      165      0           4
+5066   Vinod Kumar       D     Car Park Slab     135      0           5
+  Linear search examined all 24 workers -> O(n)
+  (Binary search cannot do this: many workers share a crew, and keywords
+   have no single sorted position.)
+
+Press Enter to continue...
+==============================================================================
+  3. SEARCH WORKERS  -  Linear vs Binary vs BST
+==============================================================================
+  1. Linear search: everyone in a crew
+  2. Linear search: name keyword
+  3. Binary search by worker ID (sorted array copy)
+  4. Head-to-head for one ID: linear vs binary vs BST
+  0. Back
+  Choice:   Worker ID: ID     Name              Crew  Zone              Sun min  Since rest  Breaks
+----------------------------------------------------------------------------
+5062   Manoj Singh       B     Crane Base        120      0           5
+  Binary search comparisons: 3  (log2(24) ~ 4.58)
+  Note: the copy had to be sorted first (158 comparisons). Binary search pays off when
+  the data stays sorted and is searched many times.
+
+Press Enter to continue...
+==============================================================================
+  3. SEARCH WORKERS  -  Linear vs Binary vs BST
+==============================================================================
+  1. Linear search: everyone in a crew
+  2. Linear search: name keyword
+  3. Binary search by worker ID (sorted array copy)
+  4. Head-to-head for one ID: linear vs binary vs BST
+  0. Back
+  Choice:   Worker ID:   Method                      Comparisons
+  ----------------------------------------
+  Linear (linked list)        22
+  Binary (sorted array)       5
+  BST (tree index)            6
+  Result: Javed Iqbal
+
+Press Enter to continue...
+==============================================================================
+  3. SEARCH WORKERS  -  Linear vs Binary vs BST
+==============================================================================
+  1. Linear search: everyone in a crew
+  2. Linear search: name keyword
+  3. Binary search by worker ID (sorted array copy)
+  4. Head-to-head for one ID: linear vs binary vs BST
+  0. Back
+  Choice: 
+==============================================================================
+  SMART HEAT MANAGEMENT SYSTEM  (DBTE 7544 CA4)
+==============================================================================
+  20 Oct  12:45  |  36 C (HIGH heat: break after 45 min)  |  Workers: 24  | Break due now: 0
+  Shade places: 20 at 4 rest points  | Breaks logged: 38  | Midday break: not in season
+------------------------------------------------------------------------------
+   1. PLAN THE NEXT BREAK ROUND (15 min)          [Priority + Circular rota + BFS]
+   2. Worker register: add / update / remove      [Singly Linked List]
+   3. Search workers                              [Linear & Binary search]
+   4. Sort / rank workers (heat report)           [Bubble & Insertion sort]
+   5. Break rota and break log (undo)             [Circular + Doubly LL]
+   6. Site map, shade gaps, closed paths          [Graph: BFS & DFS]
+   7. Date, time and temperature                  [Settings]
+   8. Worker ID index                             [Binary Search Tree]
+   9. Performance lab                             [Measured Big-O]
+  10. Big-O cheat-sheet                           [Complexity table]
+  11. Why linked lists, not arrays?               [CLO1]
+   0. Exit
+  Choose an option: 
+==============================================================================
+  4. SORT / RANK WORKERS  -  Bubble vs Insertion
+==============================================================================
+  Sort by: 1. Worker ID   2. Name   3. Most sun exposure today (heat report)
+  Choice: 
+  Sorted by Most sun exposure first:
+ID     Name              Crew  Zone              Sun min  Since rest  Breaks
+----------------------------------------------------------------------------
+5091   Javed Iqbal       B     Landscaping       180      0           3
+5003   Shahid Mehmood    D     Car Park Slab     165      0           4
+5050   Ravi Kumar        A     Tower A Roof      165      0           4
+5094   Arjun Das         B     Excavation Pit    165      0           4
+5012   Mohammed Aslam    A     Tower A Roof      150      0           5
+5015   Gopal Shetty      C     Landscaping       150      15          4
+5018   Tariq Hussain     B     Crane Base        150      0           4
+5021   Hamid Ali         D     Car Park Slab     150      15          4
+5042   Kamal Hossain     D     Tower A Level 5   150      0           4
+5058   Sanjay Patil      C     Tower B Level 3   150      0           4
+5085   Anil Thomas       D     Tower A Level 5   150      0           4
+5026   Bilal Ahmed       B     Excavation Pit    135      0           5
+5033   Imran Khan        A     Tower A Roof      135      0           5
+5039   Nadeem Akhtar     C     Tower B Level 3   135      15          4
+5045   Abdul Rahman      C     Rebar Yard        135      0           4
+5066   Vinod Kumar       D     Car Park Slab     135      0           5
+5071   Suresh Pillai     A     Tower A Roof      135      0           5
+5062   Manoj Singh       B     Crane Base        120      0           5
+5077   Prakash Rao       C     Tower B Level 3   120      0           5
+5081   Rajesh Nair       B     Excavation Pit    120      0           5
+5007   Faisal Iqbal      C     Rebar Yard        105      15          6
+5029   Ramesh Babu       A     Tower A Level 5   105      0           6
+5099   Deepak Yadav      C     Rebar Yard        105      0           6
+5068   Rashid Mia        D     Material Store    90       0           6
+
+  Algorithm         Comparisons   Swaps/Shifts    Time (ms)
+  ----------------------------------------------------------
+  Bubble sort       275           129             0.0040
+  Insertion sort    150           129             0.0021
+  (n = 24. Run the Performance Lab for large-n comparisons.)
+
+  Apply this order to the worker register (y/n):   Register nodes re-linked (no worker data was copied or moved).
+
+Press Enter to continue...
+==============================================================================
+  SMART HEAT MANAGEMENT SYSTEM  (DBTE 7544 CA4)
+==============================================================================
+  20 Oct  12:45  |  36 C (HIGH heat: break after 45 min)  |  Workers: 24  | Break due now: 0
+  Shade places: 20 at 4 rest points  | Breaks logged: 38  | Midday break: not in season
+------------------------------------------------------------------------------
+   1. PLAN THE NEXT BREAK ROUND (15 min)          [Priority + Circular rota + BFS]
+   2. Worker register: add / update / remove      [Singly Linked List]
+   3. Search workers                              [Linear & Binary search]
+   4. Sort / rank workers (heat report)           [Bubble & Insertion sort]
+   5. Break rota and break log (undo)             [Circular + Doubly LL]
+   6. Site map, shade gaps, closed paths          [Graph: BFS & DFS]
+   7. Date, time and temperature                  [Settings]
+   8. Worker ID index                             [Binary Search Tree]
+   9. Performance lab                             [Measured Big-O]
+  10. Big-O cheat-sheet                           [Complexity table]
+  11. Why linked lists, not arrays?               [CLO1]
+   0. Exit
+  Choose an option: 
+==============================================================================
+  8. WORKER ID INDEX  -  Binary Search Tree
+==============================================================================
+  1. Search by ID (shows the path taken)
+  2. In-order traversal (sorted IDs)
+  3. Draw the tree
+  4. Tree statistics
+  0. Back
+  Choice:   Worker ID:   Path: 5050 (right) -> 5071 (right) -> 5094 (left) -> 5081 (right) -> 5085 (right) -> 5091
+  FOUND: Javed Iqbal (crew B)
+  Comparisons: 6 (tree height 6)
+
+Press Enter to continue...
+==============================================================================
+  8. WORKER ID INDEX  -  Binary Search Tree
+==============================================================================
+  1. Search by ID (shows the path taken)
+  2. In-order traversal (sorted IDs)
+  3. Draw the tree
+  4. Tree statistics
+  0. Back
+  Choice:   Worker ID:   Path: 5050 (left) -> 5012 (left) -> 5007 (left) -> 5003
+  NOT FOUND (reached a null link)
+  Comparisons: 4 (tree height 6)
+
+Press Enter to continue...
+==============================================================================
+  8. WORKER ID INDEX  -  Binary Search Tree
+==============================================================================
+  1. Search by ID (shows the path taken)
+  2. In-order traversal (sorted IDs)
+  3. Draw the tree
+  4. Tree statistics
+  0. Back
+  Choice: ID     Name              Crew  Zone              Sun min  Since rest  Breaks
+----------------------------------------------------------------------------
+5003   Shahid Mehmood    D     Car Park Slab     165      0           4
+5007   Faisal Iqbal      C     Rebar Yard        105      15          6
+5012   Mohammed Aslam    A     Tower A Roof      150      0           5
+5015   Gopal Shetty      C     Landscaping       150      15          4
+5018   Tariq Hussain     B     Crane Base        150      0           4
+5021   Hamid Ali         D     Car Park Slab     150      15          4
+5026   Bilal Ahmed       B     Excavation Pit    135      0           5
+5029   Ramesh Babu       A     Tower A Level 5   105      0           6
+5033   Imran Khan        A     Tower A Roof      135      0           5
+5039   Nadeem Akhtar     C     Tower B Level 3   135      15          4
+5042   Kamal Hossain     D     Tower A Level 5   150      0           4
+5045   Abdul Rahman      C     Rebar Yard        135      0           4
+5050   Ravi Kumar        A     Tower A Roof      165      0           4
+5058   Sanjay Patil      C     Tower B Level 3   150      0           4
+5062   Manoj Singh       B     Crane Base        120      0           5
+5066   Vinod Kumar       D     Car Park Slab     135      0           5
+5068   Rashid Mia        D     Material Store    90       0           6
+5071   Suresh Pillai     A     Tower A Roof      135      0           5
+5077   Prakash Rao       C     Tower B Level 3   120      0           5
+5081   Rajesh Nair       B     Excavation Pit    120      0           5
+5085   Anil Thomas       D     Tower A Level 5   150      0           4
+5091   Javed Iqbal       B     Landscaping       180      0           3
+5094   Arjun Das         B     Excavation Pit    165      0           4
+5099   Deepak Yadav      C     Rebar Yard        105      0           6
+  In-order traversal (Left, Node, Right) always yields ascending IDs.
+
+Press Enter to continue...
+==============================================================================
+  8. WORKER ID INDEX  -  Binary Search Tree
+==============================================================================
+  1. Search by ID (shows the path taken)
+  2. In-order traversal (sorted IDs)
+  3. Draw the tree
+  4. Tree statistics
+  0. Back
+  Choice:   (rotated 90 degrees: root on the left, right subtree on top)
+
+                         5099
+                  5094
+                                       5091
+                                5085
+                         5081
+                                5077
+           5071
+                                5068
+                         5066
+                  5062
+                         5058
+    5050
+                         5045
+                                       5042
+                                5039
+                  5033
+                                5029
+                         5026
+                                       5021
+                                5018
+                                       5015
+           5012
+                  5007
+                         5003
+
+Press Enter to continue...
+==============================================================================
+  8. WORKER ID INDEX  -  Binary Search Tree
+==============================================================================
+  1. Search by ID (shows the path taken)
+  2. In-order traversal (sorted IDs)
+  3. Draw the tree
+  4. Tree statistics
+  0. Back
+  Choice:   Nodes: 24
+  Height: 6
+  Ideal (balanced) height: 5
+  Worst case (IDs inserted in order): 24
+  Inserting IDs in sorted order would turn the tree into a chain and
+  search would degrade to O(n). An AVL tree would prevent this.
+
+Press Enter to continue...
+==============================================================================
+  8. WORKER ID INDEX  -  Binary Search Tree
+==============================================================================
+  1. Search by ID (shows the path taken)
+  2. In-order traversal (sorted IDs)
+  3. Draw the tree
+  4. Tree statistics
+  0. Back
+  Choice: 
+==============================================================================
+  SMART HEAT MANAGEMENT SYSTEM  (DBTE 7544 CA4)
+==============================================================================
+  20 Oct  12:45  |  36 C (HIGH heat: break after 45 min)  |  Workers: 24  | Break due now: 0
+  Shade places: 20 at 4 rest points  | Breaks logged: 38  | Midday break: not in season
+------------------------------------------------------------------------------
+   1. PLAN THE NEXT BREAK ROUND (15 min)          [Priority + Circular rota + BFS]
+   2. Worker register: add / update / remove      [Singly Linked List]
+   3. Search workers                              [Linear & Binary search]
+   4. Sort / rank workers (heat report)           [Bubble & Insertion sort]
+   5. Break rota and break log (undo)             [Circular + Doubly LL]
+   6. Site map, shade gaps, closed paths          [Graph: BFS & DFS]
+   7. Date, time and temperature                  [Settings]
+   8. Worker ID index                             [Binary Search Tree]
+   9. Performance lab                             [Measured Big-O]
+  10. Big-O cheat-sheet                           [Complexity table]
+  11. Why linked lists, not arrays?               [CLO1]
+   0. Exit
+  Choose an option: 
+==============================================================================
+  9. PERFORMANCE LAB  -  measured vs theoretical complexity
+==============================================================================
+  Number of synthetic workers n (100-5000, try 2000): 
+  SORTING (key = worker ID)
+  Input           Algorithm   Comparisons   Swaps/Shifts  Time (ms)
+  ------------------------------------------------------------------
+  Random          Bubble      1997460       983074        16.542
+                  Insertion   985064        983074        7.950
+  Already sorted  Bubble      1999          0             0.005
+                  Insertion   1999          0             0.028
+  Reverse sorted  Bubble      1999000       1999000       24.687
+                  Insertion   1999000       1999000       17.838
+  Theory: n(n-1)/2 = 1999000 comparisons in the worst case; n-1 = 1999 in the best case.
+
+  SEARCHING (1000 lookups, half present / half absent)
+  Method          Avg comparisons     Total ms        Theory
+  ------------------------------------------------------------------
+  Linear          1513.4              1.190           O(n): ~1500 avg here
+  Binary          10.0                0.038           O(log n): log2(n) = 11.0
+  Binary search was about 152x fewer comparisons. (1000 hits found in total.)
+
+Press Enter to continue...
+==============================================================================
+  SMART HEAT MANAGEMENT SYSTEM  (DBTE 7544 CA4)
+==============================================================================
+  20 Oct  12:45  |  36 C (HIGH heat: break after 45 min)  |  Workers: 24  | Break due now: 0
+  Shade places: 20 at 4 rest points  | Breaks logged: 38  | Midday break: not in season
+------------------------------------------------------------------------------
+   1. PLAN THE NEXT BREAK ROUND (15 min)          [Priority + Circular rota + BFS]
+   2. Worker register: add / update / remove      [Singly Linked List]
+   3. Search workers                              [Linear & Binary search]
+   4. Sort / rank workers (heat report)           [Bubble & Insertion sort]
+   5. Break rota and break log (undo)             [Circular + Doubly LL]
+   6. Site map, shade gaps, closed paths          [Graph: BFS & DFS]
+   7. Date, time and temperature                  [Settings]
+   8. Worker ID index                             [Binary Search Tree]
+   9. Performance lab                             [Measured Big-O]
+  10. Big-O cheat-sheet                           [Complexity table]
+  11. Why linked lists, not arrays?               [CLO1]
+   0. Exit
+  Choose an option: 
+==============================================================================
+  10. BIG-O CHEAT-SHEET  -  operations used in Smart Heat Management System
+==============================================================================
+  Operation                 Structure     Best     Average    Worst      Space
+  ------------------------------------------------------------------------------
+  Register worker (append)  Singly LL     O(1)     O(1)       O(1)       O(1)
+  Remove worker             Singly LL     O(1)     O(n)       O(n)       O(1)
+  Linear search             LL / array    O(1)     O(n)       O(n)       O(1)
+  Binary search             Sorted array  O(1)     O(log n)   O(log n)   O(1)
+  Bubble sort               Array         O(n)     O(n^2)     O(n^2)     O(1)
+  Insertion sort            Array         O(n)     O(n^2)     O(n^2)     O(1)
+  Log / undo a break        Doubly LL     O(1)     O(1)       O(1)       O(1)
+  Rota: front / rotate      Circular LL   O(1)     O(1)       O(1)       O(1)
+  BST insert / search       BST           O(1)     O(log n)   O(n)       O(1)*
+  BST in-order traversal    BST           O(n)     O(n)       O(n)       O(h)
+  BFS / DFS / multi-BFS     Graph (adj)   O(V+E)   O(V+E)     O(V+E)     O(V)
+  Plan a break round        All combined  -        see note   see note   O(n+V)
+  * iterative version. n = workers, h = tree height, V = zones, E = paths.
+  Plan a break round: O(n) scan + O(d^2) insertion sort of the d workers due
+  + O(n) rota steps at most + one BFS O(V+E) for each of the k workers sent
+  to rest = O(n + d^2 + k(V+E)). The site map is small, so this is fast.
+
+Press Enter to continue...
+==============================================================================
+  SMART HEAT MANAGEMENT SYSTEM  (DBTE 7544 CA4)
+==============================================================================
+  20 Oct  12:45  |  36 C (HIGH heat: break after 45 min)  |  Workers: 24  | Break due now: 0
+  Shade places: 20 at 4 rest points  | Breaks logged: 38  | Midday break: not in season
+------------------------------------------------------------------------------
+   1. PLAN THE NEXT BREAK ROUND (15 min)          [Priority + Circular rota + BFS]
+   2. Worker register: add / update / remove      [Singly Linked List]
+   3. Search workers                              [Linear & Binary search]
+   4. Sort / rank workers (heat report)           [Bubble & Insertion sort]
+   5. Break rota and break log (undo)             [Circular + Doubly LL]
+   6. Site map, shade gaps, closed paths          [Graph: BFS & DFS]
+   7. Date, time and temperature                  [Settings]
+   8. Worker ID index                             [Binary Search Tree]
+   9. Performance lab                             [Measured Big-O]
+  10. Big-O cheat-sheet                           [Complexity table]
+  11. Why linked lists, not arrays?               [CLO1]
+   0. Exit
+  Choose an option: 
+==============================================================================
+  11. WHY LINKED LISTS AND NOT A STATIC ARRAY?  (CLO1)
+==============================================================================
+  Live example with the current register (n = 24):
+
+  Task                                Static array        Linked list
+  ------------------------------------------------------------------------
+  Add a worker at the front           24 shifts           1 pointer change
+  Remove the first worker             23 shifts           1 pointer change
+  Worker 201 joins (capacity 200)     Fails / resize      Always works
+  Memory for 24 workers, cap 200      200 slots           24 nodes
+  Access the i-th worker              O(1)                O(n)  <- trade-off
+  Rota: move to the next person       Index wrap maths    Circular: rotate O(1)
+  Undo the last break                 Shift / search      Doubly: O(1)
+
+  Real-world analogy: an array is a fixed row of hard hats on a shelf - when
+  someone leaves, everyone shuffles along; when the shelf is full, nobody new
+  fits. A linked list is a chain of name tags, each pointing to the next.
+  This system covers the weakness (slow i-th access) with a BST for ID lookup.
+
+Press Enter to continue...
+==============================================================================
+  SMART HEAT MANAGEMENT SYSTEM  (DBTE 7544 CA4)
+==============================================================================
+  20 Oct  12:45  |  36 C (HIGH heat: break after 45 min)  |  Workers: 24  | Break due now: 0
+  Shade places: 20 at 4 rest points  | Breaks logged: 38  | Midday break: not in season
+------------------------------------------------------------------------------
+   1. PLAN THE NEXT BREAK ROUND (15 min)          [Priority + Circular rota + BFS]
+   2. Worker register: add / update / remove      [Singly Linked List]
+   3. Search workers                              [Linear & Binary search]
+   4. Sort / rank workers (heat report)           [Bubble & Insertion sort]
+   5. Break rota and break log (undo)             [Circular + Doubly LL]
+   6. Site map, shade gaps, closed paths          [Graph: BFS & DFS]
+   7. Date, time and temperature                  [Settings]
+   8. Worker ID index                             [Binary Search Tree]
+   9. Performance lab                             [Measured Big-O]
+  10. Big-O cheat-sheet                           [Complexity table]
+  11. Why linked lists, not arrays?               [CLO1]
+   0. Exit
+  Choose an option: 
+==============================================================================
+  7. DATE, TIME AND TEMPERATURE
+==============================================================================
+  1. Set the date
+  2. Set the time
+  3. Set the temperature
+  4. Start a new day (07:00, exposure reset)
+  0. Back
+  Choice:   New day started at 07:00. Exposure reset for every worker.
+  Saved.
+
+Press Enter to continue...
+==============================================================================
+  SMART HEAT MANAGEMENT SYSTEM  (DBTE 7544 CA4)
+==============================================================================
+  20 Oct  07:00  |  36 C (HIGH heat: break after 45 min)  |  Workers: 24  | Break due now: 0
+  Shade places: 20 at 4 rest points  | Breaks logged: 38  | Midday break: not in season
+------------------------------------------------------------------------------
+   1. PLAN THE NEXT BREAK ROUND (15 min)          [Priority + Circular rota + BFS]
+   2. Worker register: add / update / remove      [Singly Linked List]
+   3. Search workers                              [Linear & Binary search]
+   4. Sort / rank workers (heat report)           [Bubble & Insertion sort]
+   5. Break rota and break log (undo)             [Circular + Doubly LL]
+   6. Site map, shade gaps, closed paths          [Graph: BFS & DFS]
+   7. Date, time and temperature                  [Settings]
+   8. Worker ID index                             [Binary Search Tree]
+   9. Performance lab                             [Measured Big-O]
+  10. Big-O cheat-sheet                           [Complexity table]
+  11. Why linked lists, not arrays?               [CLO1]
+   0. Exit
+  Choose an option: 
+==============================================================================
+  1. PLAN THE NEXT BREAK ROUND  -  priority + rota (circular list) + BFS to shade
+==============================================================================
+  20 Oct  07:00  |  36 C -> HIGH heat: a break is due after 45 min in the sun
+
+  Rule 1 (priority): 0 worker(s) at or past 45 min in the sun.
+  Rule 2 (rota):     0 more worker(s) taken in turn from the circular rota.
+
+  #   ID    Name             Working in       Sun   Since  Reason    Send to (hops)
+  ------------------------------------------------------------------------------------
+  Nobody needs a break this round.
+
+  ROUND 4 DONE: 0 resting in shade, 24 still outdoors. Clock is now 07:15.
+
+Press Enter to continue...
+==============================================================================
+  SMART HEAT MANAGEMENT SYSTEM  (DBTE 7544 CA4)
+==============================================================================
+  20 Oct  07:15  |  36 C (HIGH heat: break after 45 min)  |  Workers: 24  | Break due now: 0
+  Shade places: 20 at 4 rest points  | Breaks logged: 38  | Midday break: not in season
+------------------------------------------------------------------------------
+   1. PLAN THE NEXT BREAK ROUND (15 min)          [Priority + Circular rota + BFS]
+   2. Worker register: add / update / remove      [Singly Linked List]
+   3. Search workers                              [Linear & Binary search]
+   4. Sort / rank workers (heat report)           [Bubble & Insertion sort]
+   5. Break rota and break log (undo)             [Circular + Doubly LL]
+   6. Site map, shade gaps, closed paths          [Graph: BFS & DFS]
+   7. Date, time and temperature                  [Settings]
+   8. Worker ID index                             [Binary Search Tree]
+   9. Performance lab                             [Measured Big-O]
+  10. Big-O cheat-sheet                           [Complexity table]
+  11. Why linked lists, not arrays?               [CLO1]
+   0. Exit
+  Choose an option:   Please enter a whole number from 0 to 11.
+  Choose an option:   Please enter a whole number from 0 to 11.
+  Choose an option:   Stay cool. Goodbye from Smart Heat Management System!

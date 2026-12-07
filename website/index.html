@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Smart Heat Management System: plans heat-safety breaks on construction sites. Who rests, when, and where.">
+<title>Smart Heat Management System</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141414'/%3E%3Ccircle cx='16' cy='13' r='5' fill='%23E8590C'/%3E%3Cpath d='M6 24h20' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="#home">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/><circle cx="16" cy="13" r="5" fill="#E8590C"/><path d="M6 24h20" stroke="var(--card)" stroke-width="3" stroke-linecap="round"/></svg>
+      <span>Smart Heat<br><small>Management System</small></span>
+    </a>
+    <nav class="tabs" aria-label="Pages">
+      <a href="#home" data-v="home">Dashboard</a>
+      <a href="#workers" data-v="workers">Workers</a>
+      <a href="#map" data-v="map">Site map</a>
+      <a href="#log" data-v="log">Break log</a>
+      <a href="#rota" data-v="rota">Rota</a>
+      <a href="#how" data-v="how">How it works</a>
+    </nav>
+    <div class="clock" id="clockChip"></div>
+  </div>
+</header>
+
+<main>
+<!-- ============================ DASHBOARD ============================ -->
+<section class="view" id="v-home">
+  <div class="head row">
+    <div><h1>Dashboard</h1><p>Who rests, when, and where. Plan a round every 15 minutes.</p></div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="cardhead"><h2>Site map</h2><a class="link" href="#map">Open site map →</a></div>
+      <div class="scroll mapwrap"><svg class="fig" id="homeMap" viewBox="0 0 1060 690" role="img" aria-label="Site map"></svg></div>
+      <div class="legend">
+        <span><span class="sw" style="background:var(--dark)"></span>Shade (places)</span>
+        <span><span class="sw" style="border:2px dashed var(--hi)"></span>Far from shade</span>
+        <span><span class="sw" style="background:var(--hi)"></span>Route to shade</span>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <h2>Conditions</h2>
+        <div class="ctl">
+          <div><label for="date">Date</label><input id="date" type="date"></div>
+          <div><label for="time">Time</label><input id="time" type="time" step="900"></div>
+        </div>
+        <div><label for="temp">Temperature <b id="tempv"></b></label><input id="temp" type="range" min="25" max="50"></div>
+        <p class="big" id="status"></p>
+        <button class="main wide" id="plan" type="button">Plan next round</button>
+        <div class="btns" style="margin-top:8px"><button id="nowBtn" type="button">Use current time</button><button id="newday" type="button">Start new day</button></div>
+      </div>
+      <div class="card">
+        <div class="cardhead"><h2>Next on the rota</h2><a class="link" href="#rota">Rota →</a></div>
+        <ol class="rota" id="rotaNext"></ol>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="cardhead"><h2>Round plan</h2><a class="link" href="#log">Break log →</a></div>
+    <div id="round"></div>
+  </div>
+</section>
+
+<!-- ============================ WORKERS ============================ -->
+<section class="view" id="v-workers">
+  <div class="head"><h1>Workers</h1><p>Everyone on site today, with their time in the sun.</p></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="toolbar">
+        <div class="grow"><label for="wq">Search name, crew or ID</label><input id="wq" type="search" placeholder="e.g. Kumar, B or 5091"></div>
+        <div><label for="wsort">Sort by</label><select id="wsort">
+          <option value="reg">Order added</option><option value="due">Most urgent</option><option value="sun">Most sun today</option><option value="name">Name</option><option value="id">ID</option></select></div>
+      </div>
+      <p class="note" id="wfound"></p>
+      <div class="scroll"><table id="regtable"></table></div>
+    </div>
+    <div class="card">
+      <h2 id="formTitle">Add a worker</h2>
+      <form id="wform" autocomplete="off">
+        <div class="ctl">
+          <div><label for="fId">Worker ID</label><input id="fId" type="number" min="1" max="999999" required></div>
+          <div><label for="fCrew">Crew</label><input id="fCrew" type="text" maxlength="1" value="A"></div>
+        </div>
+        <div class="ctl"><div><label for="fName">Full name</label><input id="fName" type="text" maxlength="40"></div></div>
+        <div class="ctl"><div><label for="fZone">Working in</label><select id="fZone"></select></div></div>
+        <div class="btns"><button class="main" type="submit" id="bAdd">Add worker</button><button type="button" id="bUpd">Save changes</button><button type="button" id="bDel" class="danger">Remove</button><button type="button" id="bNew">Clear</button></div>
+      </form>
+      <p class="msg" id="wmsg"></p>
+      <p class="note">Click a worker in the list to edit them.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ SITE MAP ============================ -->
+<section class="view" id="v-map">
+  <div class="head"><h1>Site map</h1><p>Zones and walking paths. Click a path to close it, for example during a crane lift.</p></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="scroll mapwrap"><svg class="fig" id="gMap" viewBox="0 0 1060 690" role="img" aria-label="Site map"></svg></div>
+      <div class="legend">
+        <span><span class="sw" style="background:var(--dark)"></span>Shade (places)</span>
+        <span><span class="sw" style="border:2px dashed var(--hi)"></span>Far from shade</span>
+        <span><span class="sw" style="background:var(--bad)"></span>Cut off from shade</span>
+        <span><span class="sw" style="background:var(--hi)"></span>Route</span>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <h2>Nearest shade</h2>
+        <div class="ctl"><div><label for="gStart">From zone</label><select id="gStart"></select></div></div>
+        <button class="main wide" id="gNear" type="button">Show route</button>
+        <div id="gOut"></div>
+      </div>
+      <div class="card">
+        <h2>Shade coverage</h2>
+        <div id="gCover"></div>
+      </div>
+      <div class="card">
+        <h2>Shade points</h2>
+        <div class="ctl"><div><label for="gTz">Zone</label><select id="gTz"></select></div><div><label for="gTc">Places</label><input id="gTc" type="number" min="0" max="50" value="6"></div></div>
+        <button class="wide" id="gTent" type="button">Save shade point</button>
+        <p class="msg" id="gTmsg"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ BREAK LOG ============================ -->
+<section class="view" id="v-log">
+  <div class="head"><h1>Break log</h1><p>Every break, with time, place and reason. Keep it as a record for inspections.</p></div>
+  <div class="card">
+    <div class="toolbar">
+      <div class="btns"><button id="logDir" type="button">Oldest first</button><button id="dUndo" type="button">Undo last break</button><button id="csv" type="button">Download CSV</button></div>
+      <p class="note grow right" id="logCount"></p>
+    </div>
+    <p class="msg" id="dMsg"></p>
+    <div class="scroll"><table id="logTable"></table></div>
+  </div>
+</section>
+
+<!-- ============================ ROTA ============================ -->
+<section class="view" id="v-rota">
+  <div class="head"><h1>Break rota</h1><p>Extra breaks go round everyone in turn, so nobody is left out.</p></div>
+  <div class="grid2">
+    <div class="card">
+      <svg class="fig ring" id="ring" viewBox="0 0 560 560" role="img" aria-label="Break rota"></svg>
+    </div>
+    <div class="card">
+      <div class="cardhead"><h2>Order</h2><button id="cRot" type="button">Skip to next</button></div>
+      <p class="msg" id="cMsg"></p>
+      <ol class="rota long" id="rotaList"></ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ HOW IT WORKS ============================ -->
+<section class="view" id="v-how">
+  <div class="head"><h1>How it works</h1><p>Each part of the system uses the data structure that suits its job.</p></div>
+  <div class="stack">
+    <div class="card">
+      <div class="scroll"><table id="howTable"></table></div>
+    </div>
+    <div class="card">
+      <h2>Worker lookup by ID</h2>
+      <p class="note">IDs are kept in a binary search tree: smaller go left, larger go right.</p>
+      <div class="ctl" style="max-width:560px"><div><label for="tId">Worker ID</label><input id="tId" type="number" value="5085"></div><div><button class="main wide" id="tSearch" type="button">Find</button></div></div>
+      <p class="msg" id="tMsg"></p>
+      <div class="scroll"><svg class="fig" id="bst" role="img" aria-label="Binary search tree of worker IDs"></svg></div>
+    </div>
+    <div class="card">
+      <h2>Speed test</h2>
+      <p class="note">Search and sort a large made-up workforce and count the steps.</p>
+      <div class="ctl" style="max-width:560px"><div><label for="pN">Workers</label><input id="pN" type="number" min="100" max="3000" value="2000"></div><div><button class="main wide" id="pGo" type="button">Run test</button></div></div>
+      <div id="pOut"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span>Smart Heat Management System</span>
+  <span>Data is saved in this browser. Sample workers are fictional. Midday break: 15 June – 15 September, 12:30–15:00. Heat limits are example site policy.</span>
+  <button id="reset" type="button" class="linkbtn">Reset to sample data</button>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/structures.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
